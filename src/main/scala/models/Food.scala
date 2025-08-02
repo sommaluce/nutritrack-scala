@@ -75,3 +75,22 @@ class Protein(name: String, nutritionPer100g: NutritionData, val source: String)
     baseScore + nutritionPer100g.protein * 0.5
   }
 }
+
+//help creates different types of food
+object Food {
+  def apply(foodType: String, name: String, nutrition: NutritionData, extras: Map[String, Any] = Map.empty): Food = {
+    foodType.toLowerCase match {
+      case "vegetable" => new Vegetable(name, nutrition, extras.getOrElse("isOrganic", false).asInstanceOf[Boolean])
+      case "fruit" => new Fruit(name, nutrition, extras.getOrElse("season", "All").asInstanceOf[String])
+      case "grain" => new Grain(name, nutrition, extras.getOrElse("isWhole", true).asInstanceOf[Boolean])
+      case "protein" => new Protein(name, nutrition, extras.getOrElse("source", "Unknown").asInstanceOf[String])
+      case _ => new Vegetable(name, nutrition) // Default fallback
+    }
+  }
+
+  // factory method for a quick way to create a food item (name, category)
+  def createSimple(name: String, category: String, calories: Double, protein: Double): Food = {
+    val nutrition = NutritionData(calories, protein, 0, 0, 0, 0, 0)
+    apply(category, name, nutrition)
+  }
+}
