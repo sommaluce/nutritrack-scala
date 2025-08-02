@@ -26,6 +26,7 @@ lazy val root = (project in file("."))
       "io.circe" %% "circe-parser" % "0.14.6"
     ),
 
+
     // Testing support
     libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.17" % Test,
 
