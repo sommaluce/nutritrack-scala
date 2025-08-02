@@ -23,3 +23,55 @@ abstract class Food(val name: String, val category: String, val nutritionPer100g
 
   override def toString: String = s"$name ($category)"
 }
+
+class Vegetable(name: String, nutritionPer100g: NutritionData, val isOrganic: Boolean = false)
+  extends Food(name, "Vegetable", nutritionPer100g) {
+
+  override def getDescription: String = {
+    val organicText = if (isOrganic) "Organic " else ""
+    s"${organicText}vegetable rich in vitamins and minerals"
+  }
+  
+  override def getHealthScore: Double = {
+    val baseScore = super.getHealthScore
+    if (isOrganic) baseScore * 1.2 else baseScore
+  }
+}
+
+class Fruit(name: String, nutritionPer100g: NutritionData, val season: String)
+  extends Food(name, "Fruit", nutritionPer100g) {
+
+  override def getDescription: String = s"Fresh fruit, best in $season season"
+
+  override def getHealthScore: Double = {
+    val baseScore = super.getHealthScore
+    // Fruits get bonus for vitamins
+    baseScore + nutritionPer100g.vitamins.values.sum * 0.1
+  }
+}
+
+class Grain(name: String, nutritionPer100g: NutritionData, val isWhole: Boolean = true)
+  extends Food(name, "Grain", nutritionPer100g) {
+
+  override def getDescription: String = {
+    val grainType = if (isWhole) "Whole grain" else "Refined grain"
+    s"$grainType providing energy and carbohydrates"
+  }
+
+  override def getHealthScore: Double = {
+    val baseScore = super.getHealthScore
+    if (isWhole) baseScore * 1.5 else baseScore * 0.8
+  }
+}
+
+class Protein(name: String, nutritionPer100g: NutritionData, val source: String)
+  extends Food(name, "Protein", nutritionPer100g) {
+
+  override def getDescription: String = s"$source protein source for muscle building"
+
+  override def getHealthScore: Double = {
+    val baseScore = super.getHealthScore
+    // Bonus for high protein content
+    baseScore + nutritionPer100g.protein * 0.5
+  }
+}
