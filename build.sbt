@@ -8,11 +8,12 @@ lazy val root = (project in file("."))
     name := "introtosclafx",
     libraryDependencies ++= {
       // Determine OS version of JavaFX binaries
-      val osName = System.getProperty("os.name") match {
-        case n if n.startsWith("Linux")   => "linux"
-        case n if n.startsWith("Mac")     => "mac"
-        case n if n.startsWith("Windows") => "win"
-        case _                            => throw new Exception("Unknown platform!")
+      val osName = (System.getProperty("os.name"), System.getProperty("os.arch")) match {
+        case (n, a) if n.startsWith("Mac") && a == "aarch64" => "mac-aarch64"
+        case (n, a) if n.startsWith("Mac") && a == "x86_64"  => "mac"
+        case (n, _) if n.startsWith("Linux")                => "linux"
+        case (n, _) if n.startsWith("Windows")              => "win"
+        case _ => throw new Exception("Unknown platform!")
       }
       Seq("base", "controls", "fxml", "graphics", "media", "swing", "web")
         .map(m => "org.openjfx" % s"javafx-$m" % "21.0.4" classifier osName)
