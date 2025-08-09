@@ -74,15 +74,15 @@ object NutriTrackApp extends JFXApp3 {
     val header = new VBox {
       padding = Insets(20)
       alignment = Pos.Center
-      style = "-fx-background-color: #2E8B57;"
+      style = "-fx-background-color:#2E8B57;"
       children = List(
         new Label("NutriTrack Pro") {
           font = Font.font("Arial", FontWeight.Bold, 28)
-          style = "-fx-text-fill: white;"
+          style = "-fx-text-fill:#FFFFFF;"
         },
-        new Label("Comprehensive Nutritional Information Database") {
+        new Label("Nutritional Information Database") {
           font = Font.font("Arial", 14)
-          style = "-fx-text-fill: white;"
+          style = "-fx-text-fill:#FFFFFF;"
         }
       )
     }
@@ -108,7 +108,7 @@ object NutriTrackApp extends JFXApp3 {
       text = "1. Food Management"
       closable = false
 
-      val foodListView = new ListView[Food] {
+      val foodListView: ListView[Food] = new ListView[Food] {
         items = ObservableBuffer(foodDatabase.getAll: _*)
         prefHeight = 300
       }
@@ -116,25 +116,25 @@ object NutriTrackApp extends JFXApp3 {
       // Register this ListView for updates
       foodListViews = foodListViews :+ foodListView
 
-      val nameField = new TextField { promptText = "Food Name" }
-      val categoryCombo = new ComboBox[String] {
+      val nameField: TextField = new TextField { promptText = "Food Name" }
+      val categoryCombo: ComboBox[String] = new ComboBox[String] {
         items = ObservableBuffer("Vegetable", "Fruit", "Grain", "Protein")
         value = "Vegetable"
       }
-      val caloriesField = new TextField { promptText = "Calories per 100g" }
-      val proteinField = new TextField { promptText = "Protein (g)" }
-      val carbsField = new TextField { promptText = "Carbs (g)" }
-      val fatField = new TextField { promptText = "Fat (g)" }
+      val caloriesField: TextField = new TextField { promptText = "Calories per 100g" }
+      val proteinField: TextField = new TextField { promptText = "Protein (g)" }
+      val carbsField: TextField = new TextField { promptText = "Carbs (g)" }
+      val fatField: TextField = new TextField { promptText = "Fat (g)" }
 
-      val addButton = new Button("Add Food") {
+      val addButton: Button = new Button("Add Food") {
         onAction = (_: ActionEvent) => addFood(nameField, categoryCombo, caloriesField, proteinField, carbsField, fatField, foodListView)
       }
 
-      val deleteButton = new Button("Delete Selected") {
+      val deleteButton: Button = new Button("Delete Selected") {
         onAction = (_: ActionEvent) => deleteFood(foodListView)
       }
 
-      val formGrid = new GridPane {
+      val formGrid: GridPane = new GridPane {
         padding = Insets(10)
         hgap = 10
         vgap = 10
@@ -159,10 +159,10 @@ object NutriTrackApp extends JFXApp3 {
         padding = Insets(10)
         spacing = 10
         children = List(
-          new Label("Manage Food Database") { font = Font.font("Arial", FontWeight.Bold, 16) },
+          new Label("Manage Food Database") { font = Font.font("Arial",FontWeight.Bold,16) },
           formGrid,
           new Separator(),
-          new Label("Food Database") { font = Font.font("Arial", FontWeight.Bold, 14) },
+          new Label("Food Database") { font = Font.font("Arial",FontWeight.Bold,14) },
           foodListView
         )
       }
@@ -175,15 +175,15 @@ object NutriTrackApp extends JFXApp3 {
       text = "2. Search & Filter"
       closable = false
 
-      val searchField = new TextField { promptText = "Search foods..." }
-      val categoryFilter = new ComboBox[String] {
+      val searchField: TextField = new TextField { promptText = "Search foods..." }
+      val categoryFilter: ComboBox[String] = new ComboBox[String] {
         items = ObservableBuffer("All", "Vegetable", "Fruit", "Grain", "Protein")
         value = "All"
       }
-      val minCalField = new TextField { promptText = "Min Calories" }
-      val maxCalField = new TextField { promptText = "Max Calories" }
+      val minCalField: TextField = new TextField { promptText = "Min Calories" }
+      val maxCalField: TextField = new TextField { promptText = "Max Calories" }
 
-      val resultListView = new ListView[Food] {
+      val resultListView: ListView[Food] = new ListView[Food] {
         items = ObservableBuffer(foodDatabase.getAll: _*)
         prefHeight = 400
       }
@@ -191,11 +191,11 @@ object NutriTrackApp extends JFXApp3 {
       // Register this ListView for updates
       searchResultListViews = searchResultListViews :+ resultListView
 
-      val searchButton = new Button("Search") {
+      val searchButton: Button = new Button("Search") {
         onAction = (_: ActionEvent) => performSearch(searchField, categoryFilter, minCalField, maxCalField, resultListView)
       }
 
-      val clearButton = new Button("Clear") {
+      val clearButton: Button = new Button("Clear") {
         onAction = (_: ActionEvent) => {
           searchField.text = ""
           categoryFilter.value = "All"
@@ -205,7 +205,7 @@ object NutriTrackApp extends JFXApp3 {
         }
       }
 
-      val searchControls = new HBox {
+      val searchControls: HBox = new HBox {
         spacing = 10
         padding = Insets(10)
         children = List(
@@ -220,9 +220,9 @@ object NutriTrackApp extends JFXApp3 {
         padding = Insets(10)
         spacing = 10
         children = List(
-          new Label("Search & Filter Foods") { font = Font.font("Arial", FontWeight.Bold, 16) },
+          new Label("Search & Filter Foods") { font = Font.font("Arial",FontWeight.Bold,16) },
           searchControls,
-          new Label("Search Results") { font = Font.font("Arial", FontWeight.Bold, 14) },
+          new Label("Search Results") { font = Font.font("Arial",FontWeight.Bold,14) },
           resultListView
         )
       }
@@ -235,7 +235,7 @@ object NutriTrackApp extends JFXApp3 {
       text = "3. Meal Planning"
       closable = false
 
-      val foodCombo = new ComboBox[Food] {
+      val foodCombo: ComboBox[Food] = new ComboBox[Food] {
         items = ObservableBuffer(foodDatabase.getAll: _*)
         converter = StringConverter.toStringConverter[Food](food =>
           if (food != null) food.name else "")
@@ -245,30 +245,30 @@ object NutriTrackApp extends JFXApp3 {
       // Register this ComboBox for updates
       foodComboBoxes = foodComboBoxes :+ foodCombo
 
-      val portionField = new TextField {
+      val portionField: TextField = new TextField {
         promptText = "Portion (grams)"
         text = "100"
       }
 
-      val mealListView = new ListView[String] {
+      val mealListView: ListView[String] = new ListView[String] {
         prefHeight = 200
       }
 
-      val nutritionArea = new TextArea {
+      val nutritionArea: TextArea = new TextArea {
         editable = false
         prefRowCount = 8
         text = "Add foods to see nutritional analysis..."
       }
 
-      val addToMealButton = new Button("Add to Meal") {
+      val addToMealButton: Button = new Button("Add to Meal") {
         onAction = (_: ActionEvent) => addToMeal(foodCombo, portionField, mealListView, nutritionArea)
       }
 
-      val clearMealButton = new Button("Clear Meal") {
+      val clearMealButton: Button = new Button("Clear Meal") {
         onAction = (_: ActionEvent) => clearMeal(mealListView, nutritionArea)
       }
 
-      val mealControls = new HBox {
+      val mealControls: HBox = new HBox {
         spacing = 10
         padding = Insets(10)
         children = List(
@@ -282,7 +282,7 @@ object NutriTrackApp extends JFXApp3 {
         padding = Insets(10)
         spacing = 10
         children = List(
-          new Label("Meal Planning & Nutritional Analysis") { font = Font.font("Arial", FontWeight.Bold, 16) },
+          new Label("Meal Planning & Nutritional Analysis") { font = Font.font("Arial",FontWeight.Bold,16) },
           mealControls,
           new HBox {
             spacing = 10
@@ -290,14 +290,14 @@ object NutriTrackApp extends JFXApp3 {
               new VBox {
                 spacing = 5
                 children = List(
-                  new Label("Current Meal") { font = Font.font("Arial", FontWeight.Bold, 14) },
+                  new Label("Current Meal") { font = Font.font("Arial",FontWeight.Bold,14) },
                   mealListView
                 )
               },
               new VBox {
                 spacing = 5
                 children = List(
-                  new Label("Nutritional Analysis") { font = Font.font("Arial", FontWeight.Bold, 14) },
+                  new Label("Nutritional Analysis") { font = Font.font("Arial",FontWeight.Bold,14) },
                   nutritionArea
                 )
               }
@@ -314,17 +314,17 @@ object NutriTrackApp extends JFXApp3 {
       text = "4. Health Reports"
       closable = false
 
-      val reportArea = new TextArea {
+      val reportArea: TextArea = new TextArea {
         editable = false
         prefRowCount = 20
         wrapText = true
       }
 
-      val generateButton = new Button("Generate Health Report") {
+      val generateButton: Button = new Button("Generate Health Report") {
         onAction = (_: ActionEvent) => generateHealthReport(reportArea)
       }
 
-      val topFoodsButton = new Button("Show Top 10 Healthiest Foods") {
+      val topFoodsButton: Button = new Button("Show Top 10 Healthiest Foods") {
         onAction = (_: ActionEvent) => showTopHealthiestFoods(reportArea)
       }
 
@@ -332,7 +332,7 @@ object NutriTrackApp extends JFXApp3 {
         padding = Insets(10)
         spacing = 10
         children = List(
-          new Label("Health Reports & Recommendations") { font = Font.font("Arial", FontWeight.Bold, 16) },
+          new Label("Health Reports & Recommendations") { font = Font.font("Arial",FontWeight.Bold,16) },
           new HBox {
             spacing = 10
             children = List(generateButton, topFoodsButton)
@@ -483,30 +483,31 @@ object NutriTrackApp extends JFXApp3 {
     if (mealItems.nonEmpty) {
       val meal = new Meal("Current Meal", mealItems)
       val nutrition = meal.getTotalNutrition
-      val analysis = s"""
-                        |NUTRITIONAL ANALYSIS
-                        |====================
-                        |Total Calories: ${nutrition.calories.formatted("%.1f")}
-                        |Protein: ${nutrition.protein.formatted("%.1f")}g
-                        |Carbohydrates: ${nutrition.carbs.formatted("%.1f")}g
-                        |Fat: ${nutrition.fat.formatted("%.1f")}g
-                        |Fiber: ${nutrition.fiber.formatted("%.1f")}g
-                        |Sugar: ${nutrition.sugar.formatted("%.1f")}g
-                        |Sodium: ${nutrition.sodium.formatted("%.1f")}mg
-                        |
-                        |Health Score: ${meal.getHealthScore.formatted("%.2f")}
-                        |
-                        |MEAL COMPOSITION
-                        |================
-                        |${mealItems.zipWithIndex.map { case (item, idx) =>
+      val analysis =
+        s"""
+           |NUTRITIONAL ANALYSIS
+           |====================
+           |Total Calories: ${f"${nutrition.calories}%.1f"}
+           |Protein: ${f"${nutrition.protein}%.1f"}g
+           |Carbohydrates: ${f"${nutrition.carbs}%.1f"}g
+           |Fat: ${f"${nutrition.fat}%.1f"}g
+           |Fiber: ${f"${nutrition.fiber}%.1f"}g
+           |Sugar: ${f"${nutrition.sugar}%.1f"}g
+           |Sodium: ${f"${nutrition.sodium}%.1f"}mg
+           |
+           |Health Score: ${f"${meal.getHealthScore}%.2f"}
+           |
+           |MEAL COMPOSITION
+           |================
+           |${mealItems.zipWithIndex.map { case (item, idx) =>
         val itemNutrition = item.getNutrition
-        s"${idx + 1}. ${item.food.name}: ${item.portionGrams}g (${itemNutrition.calories.formatted("%.1f")} cal)"
+        s"${idx + 1}. ${item.food.name}: ${item.portionGrams}g (${f"${itemNutrition.calories}%.1f"} cal)"
       }.mkString("\n")}
-                        |
-                        |PORTION BREAKDOWN
-                        |================
-                        |Total Weight: ${mealItems.map(_.portionGrams).sum.formatted("%.1f")}g
-                        |Number of Items: ${mealItems.length}
+           |
+           |PORTION BREAKDOWN
+           ||================
+           ||Total Weight: ${f"${mealItems.map(_.portionGrams).sum}%.1f"}g
+           ||Number of Items: ${mealItems.length}
       """.stripMargin
 
       nutritionArea.text = analysis
@@ -521,7 +522,7 @@ object NutriTrackApp extends JFXApp3 {
     val categories = allFoods.groupBy(_.category)
 
     val report = s"""
-                    |NUTRITRACK PRO - COMPREHENSIVE HEALTH REPORT
+                    |NUTRITRACKPRO - COMPREHENSIVE HEALTH REPORT
                     |============================================
                     |
                     |DATABASE OVERVIEW
@@ -532,13 +533,13 @@ object NutriTrackApp extends JFXApp3 {
                     |CATEGORY BREAKDOWN
                     |=================
                     |${categories.map { case (category, foods) =>
-      s"$category: ${foods.size} items (Avg Health Score: ${foods.map(_.getHealthScore).sum / foods.size formatted "%.2f"})"
+      s"$category: ${foods.size} items (Avg Health Score: ${f"${foods.map(_.getHealthScore).sum / foods.size}%.2f"})"
     }.mkString("\n")}
                     |
                     |TOP NUTRITIONAL RECOMMENDATIONS
                     |==============================
                     |${foodDatabase.getTopHealthiest(5).zipWithIndex.map { case (food, idx) =>
-      s"${idx + 1}. ${food.name} (${food.category}) - Health Score: ${food.getHealthScore.formatted("%.2f")}"
+      s"${idx + 1}. ${food.name} (${food.category}) - Health Score: ${f"${food.getHealthScore}%.2f"}"
     }.mkString("\n")}
                     |
                     |CALORIE DISTRIBUTION
@@ -550,7 +551,7 @@ object NutriTrackApp extends JFXApp3 {
                     |PROTEIN POWERHOUSES (>10g protein per 100g)
                     |==========================================
                     |${allFoods.filter(_.nutritionPer100g.protein > 10).map(f =>
-      s"• ${f.name}: ${f.nutritionPer100g.protein.formatted("%.1f")}g protein"
+      s"• ${f.name}: ${f"${f.nutritionPer100g.protein}%.1f"}g protein"
     ).mkString("\n")}
                     |
                     |HEALTH RECOMMENDATIONS
@@ -577,8 +578,8 @@ object NutriTrackApp extends JFXApp3 {
                     |${topFoods.zipWithIndex.map { case (food, idx) =>
       val nutrition = food.nutritionPer100g
       s"""${idx + 1}. ${food.name.toUpperCase} (${food.category})
-         |   Health Score: ${food.getHealthScore.formatted("%.2f")}
-         |   Calories: ${nutrition.calories.formatted("%.0f")} | Protein: ${nutrition.protein.formatted("%.1f")}g
+         |   Health Score: ${f"${food.getHealthScore}%.2f"}
+         |   Calories: ${f"${nutrition.calories}%.0f"} | Protein: ${f"${nutrition.protein}%.1f"}g
          |   Description: ${food.getDescription}
          |   Key Benefits: ${if (nutrition.protein > 5) "High Protein " else ""}${if (nutrition.fiber > 2) "High Fiber " else ""}${if (nutrition.calories < 50) "Low Calorie" else ""}
          |""".stripMargin
