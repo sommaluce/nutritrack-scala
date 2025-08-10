@@ -55,9 +55,10 @@ object NutriTrackApp extends JFXApp3 {
   }
 
   override def start(): Unit = {
-
     stage = new JFXApp3.PrimaryStage {
       title = "NutriTrack Pro - Nutritional Information Database"
+      minWidth = 1000
+      minHeight = 700
       width = 1200
       height = 800
 
@@ -70,25 +71,28 @@ object NutriTrackApp extends JFXApp3 {
   private def createMainLayout(): BorderPane = {
     val mainLayout = new BorderPane()
 
-    // Header
+    // Header - fixed height, responsive width
     val header = new VBox {
       padding = Insets(20)
       alignment = Pos.Center
-      style = "-fx-background-color:#2E8B57;"
+      style = "-fx-background-color: #2E8B57;"
+      prefHeight = 100
       children = List(
         new Label("NutriTrack Pro") {
           font = Font.font("Arial", FontWeight.Bold, 28)
-          style = "-fx-text-fill:#FFFFFF;"
+          style = "-fx-text-fill: #FFFFFF;"
         },
         new Label("Nutritional Information Database") {
           font = Font.font("Arial", 14)
-          style = "-fx-text-fill:#FFFFFF;"
+          style = "-fx-text-fill: #FFFFFF;"
         }
       )
     }
 
     // Main content with tabs for 4 features
     val tabPane = new TabPane {
+      // Make tabs fill available space
+      tabClosingPolicy = TabPane.TabClosingPolicy.Unavailable
       tabs = List(
         createFoodManagementTab(),
         createSearchTab(),
@@ -99,253 +103,619 @@ object NutriTrackApp extends JFXApp3 {
 
     mainLayout.top = header
     mainLayout.center = tabPane
+
+    // Set layout constraints
+    BorderPane.setMargin(tabPane, Insets(10))
+
     mainLayout
   }
 
-  // Feature 1: Food Management
+  // Feature 1: Food Management - Improved responsive layout
   private def createFoodManagementTab(): Tab = {
     new Tab {
       text = "1. Food Management"
-      closable = false
 
-      val foodListView: ListView[Food] = new ListView[Food] {
-        items = ObservableBuffer(foodDatabase.getAll: _*)
-        prefHeight = 300
+      // Create responsive layout using VBox with proper constraints
+      val mainContainer = new VBox {
+        padding = Insets(15)
+        spacing = 15
+        fillWidth = true
       }
 
-      // Register this ListView for updates
-      foodListViews = foodListViews :+ foodListView
-
-      val nameField: TextField = new TextField { promptText = "Food Name" }
-      val categoryCombo: ComboBox[String] = new ComboBox[String] {
-        items = ObservableBuffer("Vegetable", "Fruit", "Grain", "Protein")
-        value = "Vegetable"
-      }
-      val caloriesField: TextField = new TextField { promptText = "Calories per 100g" }
-      val proteinField: TextField = new TextField { promptText = "Protein (g)" }
-      val carbsField: TextField = new TextField { promptText = "Carbs (g)" }
-      val fatField: TextField = new TextField { promptText = "Fat (g)" }
-
-      val addButton: Button = new Button("Add Food") {
-        onAction = (_: ActionEvent) => addFood(nameField, categoryCombo, caloriesField, proteinField, carbsField, fatField, foodListView)
+      // Title
+      val titleLabel = new Label("Manage Food Database") {
+        font = Font.font("Arial", FontWeight.Bold, 18)
+        style = "-fx-text-fill: #2E8B57;"
       }
 
-      val deleteButton: Button = new Button("Delete Selected") {
-        onAction = (_: ActionEvent) => deleteFood(foodListView)
-      }
+      // Form section with better grid layout
+      val formSection = createFoodForm()
 
-      val formGrid: GridPane = new GridPane {
-        padding = Insets(10)
-        hgap = 10
-        vgap = 10
+      // Separator
+      val separator = new Separator()
 
-        add(new Label("Name:"), 0, 0)
-        add(nameField, 1, 0)
-        add(new Label("Category:"), 2, 0)
-        add(categoryCombo, 3, 0)
-        add(new Label("Calories:"), 0, 1)
-        add(caloriesField, 1, 1)
-        add(new Label("Protein:"), 2, 1)
-        add(proteinField, 3, 1)
-        add(new Label("Carbs:"), 0, 2)
-        add(carbsField, 1, 2)
-        add(new Label("Fat:"), 2, 2)
-        add(fatField, 3, 2)
-        add(addButton, 1, 3)
-        add(deleteButton, 2, 3)
-      }
+      // Food list section
+      val foodListSection = createFoodListSection()
 
-      content = new VBox {
-        padding = Insets(10)
-        spacing = 10
-        children = List(
-          new Label("Manage Food Database") { font = Font.font("Arial",FontWeight.Bold,16) },
-          formGrid,
-          new Separator(),
-          new Label("Food Database") { font = Font.font("Arial",FontWeight.Bold,14) },
-          foodListView
-        )
+      mainContainer.children = List(
+        titleLabel,
+        formSection,
+        separator,
+        foodListSection
+      )
+
+      // Make the food list section grow to fill remaining space
+      VBox.setVgrow(foodListSection, Priority.Always)
+
+      content = new ScrollPane {
+        content = mainContainer
+        fitToWidth = true
+        fitToHeight = true
+        hbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
+        vbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
       }
     }
   }
 
-  // Feature 2: Search & Filter
+  private def createFoodForm(): VBox = {
+    val nameField = new TextField {
+      promptText = "Food Name"
+      prefWidth = 200
+    }
+    val categoryCombo = new ComboBox[String] {
+      items = ObservableBuffer("Vegetable", "Fruit", "Grain", "Protein")
+      value = "Vegetable"
+      prefWidth = 150
+    }
+    val caloriesField = new TextField {
+      promptText = "Calories per 100g"
+      prefWidth = 120
+    }
+    val proteinField = new TextField {
+      promptText = "Protein (g)"
+      prefWidth = 120
+    }
+    val carbsField = new TextField {
+      promptText = "Carbs (g)"
+      prefWidth = 120
+    }
+    val fatField = new TextField {
+      promptText = "Fat (g)"
+      prefWidth = 120
+    }
+    val fiberField = new TextField {
+      promptText = "Fiber (g)"
+      prefWidth = 120
+    }
+    val sugarField = new TextField {
+      promptText = "Sugar (g)"
+      prefWidth = 120
+    }
+    val sodiumField = new TextField {
+      promptText = "Sodium (mg)"
+      prefWidth = 120
+    }
+
+    val addButton = new Button("Add Food") {
+      prefWidth = 100
+      style = "-fx-background-color: #4CAF50; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        // Get the current food list view from the registered views
+        val currentFoodListView = foodListViews.lastOption.getOrElse(null)
+        if (currentFoodListView != null) {
+          addFood(nameField, categoryCombo, caloriesField, proteinField, carbsField, fatField, fiberField, sugarField, sodiumField, currentFoodListView)
+        }
+      }
+    }
+
+    val deleteButton = new Button("Delete Selected") {
+      prefWidth = 120
+      style = "-fx-background-color: #f44336; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        val currentFoodListView = foodListViews.lastOption.getOrElse(null)
+        if (currentFoodListView != null) {
+          deleteFood(currentFoodListView)
+        }
+      }
+    }
+
+    // Use responsive grid layout
+    val formGrid = new GridPane {
+      padding = Insets(10)
+      hgap = 10
+      vgap = 10
+
+      // Column constraints for responsive behavior
+      columnConstraints = List(
+        new ColumnConstraints { minWidth = 80; prefWidth = 100 },
+        new ColumnConstraints { minWidth = 150; prefWidth = 200; hgrow = Priority.Sometimes },
+        new ColumnConstraints { minWidth = 80; prefWidth = 100 },
+        new ColumnConstraints { minWidth = 120; prefWidth = 150; hgrow = Priority.Sometimes }
+      )
+
+      add(new Label("Name:"), 0, 0)
+      add(nameField, 1, 0)
+      add(new Label("Category:"), 2, 0)
+      add(categoryCombo, 3, 0)
+
+      add(new Label("Calories:"), 0, 1)
+      add(caloriesField, 1, 1)
+      add(new Label("Protein:"), 2, 1)
+      add(proteinField, 3, 1)
+
+      add(new Label("Carbs:"), 0, 2)
+      add(carbsField, 1, 2)
+      add(new Label("Fat:"), 2, 2)
+      add(fatField, 3, 2)
+
+      add(new Label("Fiber:"), 0, 3)
+      add(fiberField, 1, 3)
+      add(new Label("Sugar:"), 2, 3)
+      add(sugarField, 3, 3)
+
+      add(new Label("Sodium:"), 0, 4)
+      add(sodiumField, 1, 4)
+    }
+
+    val buttonBox = new HBox {
+      spacing = 10
+      alignment = Pos.CenterLeft
+      children = List(addButton, deleteButton)
+    }
+
+    new VBox {
+      spacing = 10
+      children = List(
+        new Label("Food Information") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        formGrid,
+        buttonBox
+      )
+    }
+  }
+
+  private def createFoodListSection(): VBox = {
+    val foodListView = new ListView[Food] {
+      // Make list view responsive
+      prefHeight = Region.USE_COMPUTED_SIZE
+      minHeight = 200
+    }
+
+    // Initialize with current database contents
+    refreshFoodListView(foodListView)
+
+    // Register this ListView for updates
+    foodListViews = foodListViews :+ foodListView
+
+    val listContainer = new VBox {
+      spacing = 10
+      children = List(
+        new Label("Food Database") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        foodListView
+      )
+    }
+
+    // Make the ListView grow to fill available space
+    VBox.setVgrow(foodListView, Priority.Always)
+
+    listContainer
+  }
+
+  private def refreshFoodListView(listView: ListView[Food]): Unit = {
+    listView.items = ObservableBuffer(foodDatabase.getAll: _*)
+  }
+
+  // Feature 2: Search & Filter - Improved layout
   private def createSearchTab(): Tab = {
     new Tab {
       text = "2. Search & Filter"
-      closable = false
 
-      val searchField: TextField = new TextField { promptText = "Search foods..." }
-      val categoryFilter: ComboBox[String] = new ComboBox[String] {
-        items = ObservableBuffer("All", "Vegetable", "Fruit", "Grain", "Protein")
-        value = "All"
-      }
-      val minCalField: TextField = new TextField { promptText = "Min Calories" }
-      val maxCalField: TextField = new TextField { promptText = "Max Calories" }
-
-      val resultListView: ListView[Food] = new ListView[Food] {
-        items = ObservableBuffer(foodDatabase.getAll: _*)
-        prefHeight = 400
+      val mainContainer = new VBox {
+        padding = Insets(15)
+        spacing = 15
+        fillWidth = true
       }
 
-      // Register this ListView for updates
-      searchResultListViews = searchResultListViews :+ resultListView
-
-      val searchButton: Button = new Button("Search") {
-        onAction = (_: ActionEvent) => performSearch(searchField, categoryFilter, minCalField, maxCalField, resultListView)
+      // Title
+      val titleLabel = new Label("Search & Filter Foods") {
+        font = Font.font("Arial", FontWeight.Bold, 18)
+        style = "-fx-text-fill: #2E8B57;"
       }
 
-      val clearButton: Button = new Button("Clear") {
-        onAction = (_: ActionEvent) => {
-          searchField.text = ""
-          categoryFilter.value = "All"
-          minCalField.text = ""
-          maxCalField.text = ""
-          resultListView.items = ObservableBuffer(foodDatabase.getAll: _*)
-        }
-      }
+      // Search controls
+      val searchControls = createSearchControls()
 
-      val searchControls: HBox = new HBox {
-        spacing = 10
-        padding = Insets(10)
-        children = List(
-          new Label("Search:"), searchField,
-          new Label("Category:"), categoryFilter,
-          new Label("Calories:"), minCalField, new Label("to"), maxCalField,
-          searchButton, clearButton
-        )
-      }
+      // Results section
+      val resultsSection = createSearchResultsSection()
 
-      content = new VBox {
-        padding = Insets(10)
-        spacing = 10
-        children = List(
-          new Label("Search & Filter Foods") { font = Font.font("Arial",FontWeight.Bold,16) },
-          searchControls,
-          new Label("Search Results") { font = Font.font("Arial",FontWeight.Bold,14) },
-          resultListView
-        )
+      mainContainer.children = List(
+        titleLabel,
+        searchControls,
+        new Separator(),
+        resultsSection
+      )
+
+      // Make results section grow
+      VBox.setVgrow(resultsSection, Priority.Always)
+
+      content = new ScrollPane {
+        content = mainContainer
+        fitToWidth = true
+        fitToHeight = true
+        hbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
+        vbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
       }
     }
   }
 
-  // Feature 3: Nutritional Analysis & Meal Planning
+  private def createSearchControls(): VBox = {
+    val searchField = new TextField {
+      promptText = "Search foods..."
+      prefWidth = 200
+    }
+    val categoryFilter = new ComboBox[String] {
+      items = ObservableBuffer("All", "Vegetable", "Fruit", "Grain", "Protein")
+      value = "All"
+      prefWidth = 120
+    }
+    val minCalField = new TextField {
+      promptText = "Min Calories"
+      prefWidth = 100
+    }
+    val maxCalField = new TextField {
+      promptText = "Max Calories"
+      prefWidth = 100
+    }
+
+    val searchButton = new Button("Search") {
+      prefWidth = 80
+      style = "-fx-background-color: #2196F3; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        val currentResultsView = searchResultListViews.lastOption.getOrElse(null)
+        if (currentResultsView != null) {
+          performSearch(searchField, categoryFilter, minCalField, maxCalField, currentResultsView)
+        }
+      }
+    }
+
+    val clearButton = new Button("Clear") {
+      prefWidth = 80
+      style = "-fx-background-color: #FF9800; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        searchField.text = ""
+        categoryFilter.value = "All"
+        minCalField.text = ""
+        maxCalField.text = ""
+        val currentResultsView = searchResultListViews.lastOption.getOrElse(null)
+        if (currentResultsView != null) {
+          currentResultsView.items = ObservableBuffer(foodDatabase.getAll: _*)
+        }
+      }
+    }
+
+    // Responsive search controls layout
+    val topRow = new HBox {
+      spacing = 10
+      alignment = Pos.CenterLeft
+      children = List(
+        new Label("Search:"), searchField,
+        new Label("Category:"), categoryFilter
+      )
+    }
+
+    val bottomRow = new HBox {
+      spacing = 10
+      alignment = Pos.CenterLeft
+      children = List(
+        new Label("Calories:"), minCalField,
+        new Label("to"), maxCalField,
+        searchButton, clearButton
+      )
+    }
+
+    new VBox {
+      spacing = 10
+      children = List(
+        new Label("Search Criteria") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        topRow,
+        bottomRow
+      )
+    }
+  }
+
+  private def createSearchResultsSection(): VBox = {
+    val resultListView = new ListView[Food] {
+      prefHeight = Region.USE_COMPUTED_SIZE
+      minHeight = 300
+    }
+
+    // Initialize with all foods
+    resultListView.items = ObservableBuffer(foodDatabase.getAll: _*)
+
+    // Register this ListView for updates
+    searchResultListViews = searchResultListViews :+ resultListView
+
+    val resultsContainer = new VBox {
+      spacing = 10
+      children = List(
+        new Label("Search Results") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        resultListView
+      )
+    }
+
+    // Make the ListView grow to fill available space
+    VBox.setVgrow(resultListView, Priority.Always)
+
+    resultsContainer
+  }
+
+  // Feature 3: Nutritional Analysis & Meal Planning - Improved layout
   private def createMealPlanningTab(): Tab = {
     new Tab {
       text = "3. Meal Planning"
-      closable = false
 
-      val foodCombo: ComboBox[Food] = new ComboBox[Food] {
-        items = ObservableBuffer(foodDatabase.getAll: _*)
-        converter = StringConverter.toStringConverter[Food](food =>
-          if (food != null) food.name else "")
-        value = if (foodDatabase.getAll.nonEmpty) foodDatabase.getAll.head else null
+      val mainContainer = new VBox {
+        padding = Insets(15)
+        spacing = 15
+        fillWidth = true
       }
 
-      // Register this ComboBox for updates
-      foodComboBoxes = foodComboBoxes :+ foodCombo
-
-      val portionField: TextField = new TextField {
-        promptText = "Portion (grams)"
-        text = "100"
+      // Title
+      val titleLabel = new Label("Meal Planning & Nutritional Analysis") {
+        font = Font.font("Arial", FontWeight.Bold, 18)
+        style = "-fx-text-fill: #2E8B57;"
       }
 
-      val mealListView: ListView[String] = new ListView[String] {
-        prefHeight = 200
-      }
+      // Meal controls
+      val mealControls = createMealControls()
 
-      val nutritionArea: TextArea = new TextArea {
-        editable = false
-        prefRowCount = 8
-        text = "Add foods to see nutritional analysis..."
-      }
+      // Main content area with meal list and nutrition analysis
+      val contentArea = createMealContentArea()
 
-      val addToMealButton: Button = new Button("Add to Meal") {
-        onAction = (_: ActionEvent) => addToMeal(foodCombo, portionField, mealListView, nutritionArea)
-      }
+      mainContainer.children = List(
+        titleLabel,
+        mealControls,
+        new Separator(),
+        contentArea
+      )
 
-      val clearMealButton: Button = new Button("Clear Meal") {
-        onAction = (_: ActionEvent) => clearMeal(mealListView, nutritionArea)
-      }
+      // Make content area grow
+      VBox.setVgrow(contentArea, Priority.Always)
 
-      val mealControls: HBox = new HBox {
-        spacing = 10
-        padding = Insets(10)
-        children = List(
-          new Label("Food:"), foodCombo,
-          new Label("Portion:"), portionField,
-          addToMealButton, clearMealButton
-        )
-      }
-
-      content = new VBox {
-        padding = Insets(10)
-        spacing = 10
-        children = List(
-          new Label("Meal Planning & Nutritional Analysis") { font = Font.font("Arial",FontWeight.Bold,16) },
-          mealControls,
-          new HBox {
-            spacing = 10
-            children = List(
-              new VBox {
-                spacing = 5
-                children = List(
-                  new Label("Current Meal") { font = Font.font("Arial",FontWeight.Bold,14) },
-                  mealListView
-                )
-              },
-              new VBox {
-                spacing = 5
-                children = List(
-                  new Label("Nutritional Analysis") { font = Font.font("Arial",FontWeight.Bold,14) },
-                  nutritionArea
-                )
-              }
-            )
-          }
-        )
+      content = new ScrollPane {
+        content = mainContainer
+        fitToWidth = true
+        fitToHeight = true
+        hbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
+        vbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
       }
     }
   }
 
-  // Feature 4: Health Reports & Recommendations
+  private def createMealControls(): VBox = {
+    val foodCombo = new ComboBox[Food] {
+      items = ObservableBuffer(foodDatabase.getAll: _*)
+      converter = StringConverter.toStringConverter[Food](food =>
+        if (food != null) food.name else "")
+      value = if (foodDatabase.getAll.nonEmpty) foodDatabase.getAll.head else null
+      prefWidth = 200
+    }
+
+    // Register this ComboBox for updates
+    foodComboBoxes = foodComboBoxes :+ foodCombo
+
+    val portionField = new TextField {
+      promptText = "Portion (grams)"
+      text = "100"
+      prefWidth = 120
+    }
+
+    val addToMealButton = new Button("Add to Meal") {
+      prefWidth = 120
+      style = "-fx-background-color: #4CAF50; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        // Find current meal components
+        val currentMealListView = findCurrentMealListView()
+        val currentNutritionArea = findCurrentNutritionArea()
+        if (currentMealListView != null && currentNutritionArea != null) {
+          addToMeal(foodCombo, portionField, currentMealListView, currentNutritionArea)
+        }
+      }
+    }
+
+    val clearMealButton = new Button("Clear Meal") {
+      prefWidth = 100
+      style = "-fx-background-color: #f44336; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        val currentMealListView = findCurrentMealListView()
+        val currentNutritionArea = findCurrentNutritionArea()
+        if (currentMealListView != null && currentNutritionArea != null) {
+          clearMeal(currentMealListView, currentNutritionArea)
+        }
+      }
+    }
+
+    val controlsRow = new HBox {
+      spacing = 10
+      alignment = Pos.CenterLeft
+      children = List(
+        new Label("Food:"), foodCombo,
+        new Label("Portion:"), portionField,
+        addToMealButton, clearMealButton
+      )
+    }
+
+    new VBox {
+      spacing = 10
+      children = List(
+        new Label("Add Foods to Meal") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        controlsRow
+      )
+    }
+  }
+
+  private def createMealContentArea(): HBox = {
+    val mealListView = new ListView[String] {
+      prefHeight = Region.USE_COMPUTED_SIZE
+      minHeight = 200
+    }
+
+    val nutritionArea = new TextArea {
+      editable = false
+      prefRowCount = 15
+      wrapText = true
+      text = "Add foods to see nutritional analysis..."
+    }
+
+    val leftPanel = new VBox {
+      spacing = 10
+      prefWidth = 300
+      minWidth = 250
+      children = List(
+        new Label("Current Meal") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        mealListView
+      )
+    }
+
+    val rightPanel = new VBox {
+      spacing = 10
+      children = List(
+        new Label("Nutritional Analysis") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        nutritionArea
+      )
+    }
+
+    // Set growth priorities
+    VBox.setVgrow(mealListView, Priority.Always)
+    VBox.setVgrow(nutritionArea, Priority.Always)
+    HBox.setHgrow(rightPanel, Priority.Always)
+
+    // Store references for event handling
+    mealListViewRef = Some(mealListView)
+    nutritionAreaRef = Some(nutritionArea)
+
+    new HBox {
+      spacing = 15
+      children = List(leftPanel, rightPanel)
+    }
+  }
+
+  // References for meal planning components
+  private var mealListViewRef: Option[ListView[String]] = None
+  private var nutritionAreaRef: Option[TextArea] = None
+
+  private def findCurrentMealListView(): ListView[String] = mealListViewRef.orNull
+  private def findCurrentNutritionArea(): TextArea = nutritionAreaRef.orNull
+
+  // Feature 4: Health Reports & Recommendations - Improved layout
   private def createReportsTab(): Tab = {
     new Tab {
       text = "4. Health Reports"
-      closable = false
 
-      val reportArea: TextArea = new TextArea {
+      val mainContainer = new VBox {
+        padding = Insets(15)
+        spacing = 15
+        fillWidth = true
+      }
+
+      // Title
+      val titleLabel = new Label("Health Reports & Recommendations") {
+        font = Font.font("Arial", FontWeight.Bold, 18)
+        style = "-fx-text-fill: #2E8B57;"
+      }
+
+      // Report display area
+      val reportArea = new TextArea {
         editable = false
-        prefRowCount = 20
         wrapText = true
+        prefRowCount = 25
+        style = "-fx-font-family: 'Courier New'; -fx-font-size: 12px;"
+        text = "Click a button above to generate reports..."
       }
 
-      val generateButton: Button = new Button("Generate Health Report") {
-        onAction = (_: ActionEvent) => generateHealthReport(reportArea)
-      }
+      // Control buttons (pass reportArea reference)
+      val controlsSection = createReportControls(reportArea)
 
-      val topFoodsButton: Button = new Button("Show Top 10 Healthiest Foods") {
-        onAction = (_: ActionEvent) => showTopHealthiestFoods(reportArea)
-      }
+      mainContainer.children = List(
+        titleLabel,
+        controlsSection,
+        new Separator(),
+        new Label("Report Output") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        reportArea
+      )
 
-      content = new VBox {
-        padding = Insets(10)
-        spacing = 10
-        children = List(
-          new Label("Health Reports & Recommendations") { font = Font.font("Arial",FontWeight.Bold,16) },
-          new HBox {
-            spacing = 10
-            children = List(generateButton, topFoodsButton)
-          },
-          reportArea
-        )
+      // Make report area grow
+      VBox.setVgrow(reportArea, Priority.Always)
+
+      content = new ScrollPane {
+        content = mainContainer
+        fitToWidth = true
+        fitToHeight = true
+        hbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
+        vbarPolicy = ScrollPane.ScrollBarPolicy.AsNeeded
       }
     }
   }
 
+  private def createReportControls(reportArea: TextArea): VBox = {
+    val generateButton = new Button("Generate Health Report") {
+      prefWidth = 200
+      style = "-fx-background-color: #9C27B0; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        generateHealthReport(reportArea)
+      }
+    }
+
+    val topFoodsButton = new Button("Show Top 10 Healthiest Foods") {
+      prefWidth = 220
+      style = "-fx-background-color: #FF5722; -fx-text-fill: white;"
+      onAction = (_: ActionEvent) => {
+        showTopHealthiestFoods(reportArea)
+      }
+    }
+
+    val buttonsRow = new HBox {
+      spacing = 15
+      alignment = Pos.CenterLeft
+      children = List(generateButton, topFoodsButton)
+    }
+
+    new VBox {
+      spacing = 10
+      children = List(
+        new Label("Available Reports") {
+          font = Font.font("Arial", FontWeight.Bold, 14)
+        },
+        buttonsRow
+      )
+    }
+  }
+
+  // Reference for reports components
+  private var reportAreaRef: Option[TextArea] = None
+
+  private def findCurrentReportArea(): TextArea = reportAreaRef.orNull
+
+  // Keep existing event handler methods unchanged
   private def addFood(nameField: TextField, categoryCombo: ComboBox[String],
                       caloriesField: TextField, proteinField: TextField,
                       carbsField: TextField, fatField: TextField,
+                      fiberField: TextField, sugarField: TextField, sodiumField: TextField,
                       listView: ListView[Food]): Unit = {
     try {
       val name = nameField.text.value.trim
@@ -354,15 +724,21 @@ object NutriTrackApp extends JFXApp3 {
       val proteinText = proteinField.text.value.trim
       val carbsText = carbsField.text.value.trim
       val fatText = fatField.text.value.trim
+      val fiberText = fiberField.text.value.trim
+      val sugarText = sugarField.text.value.trim
+      val sodiumText = sodiumField.text.value.trim
 
       if (name.nonEmpty && caloriesText.nonEmpty) {
         val calories = caloriesText.toDouble
         val protein = if (proteinText.nonEmpty) proteinText.toDouble else 0.0
         val carbs = if (carbsText.nonEmpty) carbsText.toDouble else 0.0
         val fat = if (fatText.nonEmpty) fatText.toDouble else 0.0
+        val fiber = if (fiberText.nonEmpty) fiberText.toDouble else 0.0
+        val sugar = if (sugarText.nonEmpty) sugarText.toDouble else 0.0
+        val sodium = if (sodiumText.nonEmpty) sodiumText.toDouble else 0.0
 
         if (calories >= 0) {
-          val nutrition = NutritionData(calories, protein, carbs, fat, 0, 0, 0)
+          val nutrition = NutritionData(calories, protein, carbs, fat, fiber, sugar, sodium)
           val food = Food(category, name, nutrition)
           foodDatabase.add(food)
 
@@ -375,8 +751,11 @@ object NutriTrackApp extends JFXApp3 {
           proteinField.text = ""
           carbsField.text = ""
           fatField.text = ""
+          fiberField.text = ""
+          sugarField.text = ""
+          sodiumField.text = ""
 
-          showAlert("Success", s"Added $name to database!\nNow available in all tabs.")
+          showAlert("Success", s"Added $name to database!\nNow available in all tabs.\nHealth Score: ${f"${food.getHealthScore}%.2f"}")
         } else {
           showAlert("Error", "Calories must be non-negative!")
         }
@@ -500,9 +879,9 @@ object NutriTrackApp extends JFXApp3 {
            |MEAL COMPOSITION
            |================
            |${mealItems.zipWithIndex.map { case (item, idx) =>
-        val itemNutrition = item.getNutrition
-        s"${idx + 1}. ${item.food.name}: ${item.portionGrams}g (${f"${itemNutrition.calories}%.1f"} cal)"
-      }.mkString("\n")}
+          val itemNutrition = item.getNutrition
+          s"${idx + 1}. ${item.food.name}: ${item.portionGrams}g (${f"${itemNutrition.calories}%.1f"} cal)"
+        }.mkString("\n")}
            |
            |PORTION BREAKDOWN
            ||================
@@ -519,51 +898,58 @@ object NutriTrackApp extends JFXApp3 {
   // Event handlers for Reports
   private def generateHealthReport(reportArea: TextArea): Unit = {
     val allFoods = foodDatabase.getAll
+
+    if (allFoods.isEmpty) {
+      reportArea.text = "No foods in database. Please add some foods first."
+      return
+    }
+
     val categories = allFoods.groupBy(_.category)
 
     val report = s"""
-                    |NUTRITRACKPRO - COMPREHENSIVE HEALTH REPORT
-                    |============================================
-                    |
-                    |DATABASE OVERVIEW
-                    |================
-                    |Total Foods in Database: ${allFoods.size}
-                    |Categories: ${categories.keys.mkString(", ")}
-                    |
-                    |CATEGORY BREAKDOWN
-                    |=================
-                    |${categories.map { case (category, foods) =>
-      s"$category: ${foods.size} items (Avg Health Score: ${f"${foods.map(_.getHealthScore).sum / foods.size}%.2f"})"
+NUTRITRACKPRO - COMPREHENSIVE HEALTH REPORT
+============================================
+
+DATABASE OVERVIEW
+================
+Total Foods in Database: ${allFoods.size}
+Categories: ${categories.keys.mkString(", ")}
+
+CATEGORY BREAKDOWN
+=================
+${categories.map { case (category, foods) =>
+      val avgHealthScore = if (foods.nonEmpty) foods.map(_.getHealthScore).sum / foods.size else 0.0
+      s"$category: ${foods.size} items (Avg Health Score: ${f"$avgHealthScore%.2f"})"
     }.mkString("\n")}
-                    |
-                    |TOP NUTRITIONAL RECOMMENDATIONS
-                    |==============================
-                    |${foodDatabase.getTopHealthiest(5).zipWithIndex.map { case (food, idx) =>
+
+TOP NUTRITIONAL RECOMMENDATIONS
+==============================
+${foodDatabase.getTopHealthiest(5).zipWithIndex.map { case (food, idx) =>
       s"${idx + 1}. ${food.name} (${food.category}) - Health Score: ${f"${food.getHealthScore}%.2f"}"
     }.mkString("\n")}
-                    |
-                    |CALORIE DISTRIBUTION
-                    |===================
-                    |Low Calorie (<50): ${allFoods.count(_.nutritionPer100g.calories < 50)} foods
-                    |Medium Calorie (50-200): ${allFoods.count(f => f.nutritionPer100g.calories >= 50 && f.nutritionPer100g.calories <= 200)} foods
-                    |High Calorie (>200): ${allFoods.count(_.nutritionPer100g.calories > 200)} foods
-                    |
-                    |PROTEIN POWERHOUSES (>10g protein per 100g)
-                    |==========================================
-                    |${allFoods.filter(_.nutritionPer100g.protein > 10).map(f =>
+
+CALORIE DISTRIBUTION
+===================
+Low Calorie (<50): ${allFoods.count(_.nutritionPer100g.calories < 50)} foods
+Medium Calorie (50-200): ${allFoods.count(f => f.nutritionPer100g.calories >= 50 && f.nutritionPer100g.calories <= 200)} foods
+High Calorie (>200): ${allFoods.count(_.nutritionPer100g.calories > 200)} foods
+
+PROTEIN POWERHOUSES (>10g protein per 100g)
+==========================================
+${allFoods.filter(_.nutritionPer100g.protein > 10).map(f =>
       s"• ${f.name}: ${f"${f.nutritionPer100g.protein}%.1f"}g protein"
     ).mkString("\n")}
-                    |
-                    |HEALTH RECOMMENDATIONS
-                    |=====================
-                    |1. Focus on foods with high health scores for optimal nutrition
-                    |2. Include variety from all food categories
-                    |3. Balance macronutrients (protein, carbs, fats) in your meals
-                    |4. Choose whole grains over refined options when possible
-                    |5. Organic vegetables provide additional nutritional benefits
-                    |
-                    |Report generated on: ${java.time.LocalDateTime.now().toString}
-    """.stripMargin
+
+HEALTH RECOMMENDATIONS
+=====================
+1. Focus on foods with high health scores for optimal nutrition
+2. Include variety from all food categories
+3. Balance macronutrients (protein, carbs, fats) in your meals
+4. Choose whole grains over refined options when possible
+5. Organic vegetables provide additional nutritional benefits
+
+Report generated on: ${java.time.LocalDateTime.now().toString}
+    """.trim
 
     reportArea.text = report
   }
@@ -571,32 +957,37 @@ object NutriTrackApp extends JFXApp3 {
   private def showTopHealthiestFoods(reportArea: TextArea): Unit = {
     val topFoods = foodDatabase.getTopHealthiest(10)
 
+    if (topFoods.isEmpty) {
+      reportArea.text = "No foods in database. Please add some foods first."
+      return
+    }
+
     val report = s"""
-                    |TOP 10 HEALTHIEST FOODS IN DATABASE
-                    |===================================
-                    |
-                    |${topFoods.zipWithIndex.map { case (food, idx) =>
+TOP 10 HEALTHIEST FOODS IN DATABASE
+===================================
+
+${topFoods.zipWithIndex.map { case (food, idx) =>
       val nutrition = food.nutritionPer100g
       s"""${idx + 1}. ${food.name.toUpperCase} (${food.category})
-         |   Health Score: ${f"${food.getHealthScore}%.2f"}
-         |   Calories: ${f"${nutrition.calories}%.0f"} | Protein: ${f"${nutrition.protein}%.1f"}g
-         |   Description: ${food.getDescription}
-         |   Key Benefits: ${if (nutrition.protein > 5) "High Protein " else ""}${if (nutrition.fiber > 2) "High Fiber " else ""}${if (nutrition.calories < 50) "Low Calorie" else ""}
-         |""".stripMargin
+   Health Score: ${f"${food.getHealthScore}%.2f"}
+   Calories: ${f"${nutrition.calories}%.0f"} | Protein: ${f"${nutrition.protein}%.1f"}g
+   Description: ${food.getDescription}
+   Key Benefits: ${if (nutrition.protein > 5) "High Protein " else ""}${if (nutrition.fiber > 2) "High Fiber " else ""}${if (nutrition.calories < 50) "Low Calorie" else ""}
+""".stripMargin
     }.mkString("\n")}
-                    |
-                    |HEALTH SCORE EXPLANATION
-                    |========================
-                    |The health score is calculated based on:
-                    |• Protein content (positive factor)
-                    |• Fiber content (positive factor)
-                    |• Sugar content (negative factor)
-                    |• Sodium content (negative factor)
-                    |• Additional bonuses for organic/whole foods
-                    |
-                    |Higher scores indicate more nutritionally dense foods that support
-                    |UN Goal 2: Zero Hunger and improved nutrition.
-    """.stripMargin
+
+HEALTH SCORE EXPLANATION
+========================
+The health score is calculated based on:
+• Protein content (positive factor)
+• Fiber content (positive factor) 
+• Sugar content (negative factor)
+• Sodium content (negative factor)
+• Additional bonuses for organic/whole foods
+
+Higher scores indicate more nutritionally dense foods that support
+UN Goal 2: Zero Hunger and improved nutrition.
+    """.trim
 
     reportArea.text = report
   }
@@ -604,8 +995,8 @@ object NutriTrackApp extends JFXApp3 {
   private def showAlert(alertTitle: String, message: String): Unit = {
     val alert = new Alert(Alert.AlertType.Information) {
       initOwner(stage)
-      title = alertTitle // Avoids name conflict
-      headerText = None // Use Option instead of null
+      title = alertTitle
+      headerText = None
       contentText = message
     }
     alert.showAndWait()
