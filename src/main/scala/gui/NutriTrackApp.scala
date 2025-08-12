@@ -20,6 +20,7 @@ object NutriTrackApp extends JFXApp3 {
   private var mealItems = List[MealItem]()
 
   // UI components that need to be updated when food database changes
+  // Chatgpt was used to manage multiple UI components
   private var foodListViews = List[ListView[Food]]()
   private var foodComboBoxes = List[ComboBox[Food]]()
   private var searchResultListViews = List[ListView[Food]]()
@@ -28,10 +29,12 @@ object NutriTrackApp extends JFXApp3 {
   foodDatabase.initializeWithSampleData()
 
   // Method to update all UI components when database changes
+  //Chatgpt design this refresh mechanism
   private def refreshAllFoodLists(): Unit = {
     val allFoods = foodDatabase.getAll
 
     // Update all food ListViews
+    //Chatgpt assisted with the component update logic
     foodListViews.foreach { listView =>
       listView.items = ObservableBuffer(allFoods: _*)
     }
@@ -93,6 +96,7 @@ object NutriTrackApp extends JFXApp3 {
     val tabPane = new TabPane {
       // Make tabs fill available space
       tabClosingPolicy = TabPane.TabClosingPolicy.Unavailable
+      // Chatgpt assist with creating tab organization and content structure
       tabs = List(
         createFoodManagementTab(),
         createSearchTab(),
@@ -145,6 +149,7 @@ object NutriTrackApp extends JFXApp3 {
       )
 
       // Make the food list section grow to fill remaining space
+      // Chatgpt helped optimize layout growth priorities
       VBox.setVgrow(foodListSection, Priority.Always)
 
       content = new ScrollPane {
@@ -219,13 +224,13 @@ object NutriTrackApp extends JFXApp3 {
       }
     }
 
-    // Use responsive grid layout
+    // Used Chatgpt to assist with GridPane layout and column constraints
     val formGrid = new GridPane {
       padding = Insets(10)
       hgap = 10
       vgap = 10
 
-      // Column constraints for responsive behavior
+      // Used Chatgpt to help optimize column constrains for responsive behavior
       columnConstraints = List(
         new ColumnConstraints { minWidth = 80; prefWidth = 100 },
         new ColumnConstraints { minWidth = 150; prefWidth = 200; hgrow = Priority.Sometimes },
@@ -728,6 +733,7 @@ object NutriTrackApp extends JFXApp3 {
       val sugarText = sugarField.text.value.trim
       val sodiumText = sodiumField.text.value.trim
 
+      // Chatgpt was used to assist with error handling patterns
       if (name.nonEmpty && caloriesText.nonEmpty) {
         val calories = caloriesText.toDouble
         val protein = if (proteinText.nonEmpty) proteinText.toDouble else 0.0
@@ -906,6 +912,7 @@ object NutriTrackApp extends JFXApp3 {
 
     val categories = allFoods.groupBy(_.category)
 
+    // Chatgpt assisted with report formatting and structure
     val report = s"""
 NUTRITRACKPRO - COMPREHENSIVE HEALTH REPORT
 ============================================

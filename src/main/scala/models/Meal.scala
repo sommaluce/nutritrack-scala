@@ -6,6 +6,7 @@ case class MealItem(food: Food, portionGrams: Double) {
 
 class Meal(val name: String, val items: List[MealItem] = List.empty) {
   def addItem(food: Food, portionGrams: Double): Meal = {
+    
     new Meal(name, items :+ MealItem(food, portionGrams))
   }
 
@@ -19,6 +20,7 @@ class Meal(val name: String, val items: List[MealItem] = List.empty) {
 
   def getHealthScore: Double = {
     if (items.isEmpty) 0.0
+      
     else items.map(item => item.food.getHealthScore * item.portionGrams / 100.0).sum / items.length
   }
 }

@@ -38,6 +38,7 @@ class FoodDatabase extends Database[Food]("Food Database") with Searchable[Food]
   def getTopHealthiest(count: Int = 10): List[Food] =
     getAll.sortBy(-_.getHealthScore).take(count)
 
+  // Chatgpt assisted with creating sample data
   def initializeWithSampleData(): Unit = {
     clear()
 
