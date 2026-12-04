@@ -9,7 +9,7 @@ import scala.math.BigDecimal.RoundingMode
 import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.collections.ObservableBuffer
-import scalafx.geometry.Pos
+import scalafx.geometry.{Pos, VPos}
 import scalafx.scene.{Node, Scene}
 import scalafx.scene.control.*
 import scalafx.scene.layout.*
@@ -46,7 +46,8 @@ private final class NutriTrackScreen(store: FoodDatabase):
     id = "journal-entries"
     accessibleText = "Logged foods"
   private var visibleEntries = Vector.empty[Entry]
-  private val totals = new FlowPane(10, 10)
+  private val totals = new FlowPane(0, 8):
+    styleClass += "metric-strip"
   private val week = new VBox(10)
   private val foods = new ListView[Food]:
     id = "catalog-foods"
@@ -68,7 +69,7 @@ private final class NutriTrackScreen(store: FoodDatabase):
       tabClosingPolicy = TabPane.TabClosingPolicy.Unavailable
       tabs = Seq(tab("Daily journal", journalPage()), tab("Food catalog", catalogPage()),
         tab("7-day report", reportPage()))
-    val title = new VBox(3, styled("NUTRITION JOURNAL", "eyebrow"), styled("NutriTrack", "brand"))
+    val title = new VBox(styled("NutriTrack", "brand"))
     title.styleClass += "masthead"
     new BorderPane:
       top = title
@@ -110,6 +111,7 @@ private final class NutriTrackScreen(store: FoodDatabase):
     val entryForm = new FlowPane(9, 9):
       children = Seq(labeled("Food", foodChoice), labeled("Meal", meal), labeled("Portion (g)", grams), add)
       alignment = Pos.BottomLeft
+      rowValignment = VPos.Bottom
     val entries = new VBox(9, row(styled("Logged foods", "heading"), spacer(), removeEntry), journal):
       styleClass += "panel"
     VBox.setVgrow(journal, Priority.Always)
@@ -123,9 +125,9 @@ private final class NutriTrackScreen(store: FoodDatabase):
     val filters = new FlowPane(8, 8):
       children = Seq(query, category, minCalories, maxCalories,
         button("Apply range", false)(guard(catalogStatus)(applyCalorieRange())))
-    query.prefColumnCount = 16
-    minCalories.prefColumnCount = 6
-    maxCalories.prefColumnCount = 6
+    query.prefColumnCount = 13
+    minCalories.prefColumnCount = 5
+    maxCalories.prefColumnCount = 5
     val browse = panel("Food catalog", filters, foods, foodDetails, removeFood)
     VBox.setVgrow(foods, Priority.Always)
     val title = field("e.g. Greek yogurt")
@@ -175,9 +177,12 @@ private final class NutriTrackScreen(store: FoodDatabase):
       s"${entry.meal.label}    ${entry.food}  ·  ${number(entry.grams)} g  ·  ${number(entry.nutrition.calories)} kcal"))
     journal.placeholder = caption("No foods logged on this date.")
     val data = Entry.total(visibleEntries)
-    totals.children = NutritionData.labels.zip(data.values).map((label, value) =>
-      new VBox(3, caption(label), styled(number(value), "metric-value")):
-        styleClass += "metric")
+    totals.children = NutritionData.labels.zip(data.values).map: (label, value) =>
+      val metric = new VBox(3, caption(label), styled(number(value), "metric-value")):
+        styleClass += "metric"
+      metric.delegate.prefWidthProperty().bind(totals.delegate.widthProperty()
+        .subtract(14).divide(NutritionData.labels.size))
+      metric
     val byDate = recent.groupBy(_.day)
     val summaries = Vector.tabulate(7): offset =>
       val date = start.plusDays(offset.toLong)
@@ -190,9 +195,11 @@ private final class NutriTrackScreen(store: FoodDatabase):
         maxWidth = Double.MaxValue
       HBox.setHgrow(bar, Priority.Always)
       val countLabel = if count == 1 then "entry" else "entries"
-      val amount = caption(s"${number(energy)} kcal  ·  $count $countLabel")
+      val amount = styled(s"${number(energy)} kcal  ·  $count $countLabel", "report-value")
       amount.minWidth = 158
-      val item = row(caption(date.toString), bar, amount)
+      val dateLabel = styled(date.toString, "report-date")
+      dateLabel.minWidth = 103
+      val item = row(dateLabel, bar, amount)
       item.styleClass += "report-row"
       item
 
