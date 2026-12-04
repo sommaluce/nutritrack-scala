@@ -16,9 +16,12 @@ The first run downloads ScalaFX, JavaFX and SQLite. Run it from a logged-in desk
 
 ## Use the journal
 
-- **Daily journal** records a food, portion in grams, and meal for the selected date. The totals panel shows energy, protein, carbs, fat, fiber, sugar and sodium for that day.
-- **Food catalog** supports name, category and calorie range filters. Add a custom food using values per 100 g. Removing a food leaves the nutrition recorded in previous entries intact.
-- **7-day report** shows logged energy and entry counts for the week ending on the selected date. Bar lengths compare logged days within that week.
+- **Daily journal** records a food, portion in grams, and meal for the selected date. Select a row and choose **Edit entry** to change its date, meal or portion. The totals panel updates with the energy and nutrient totals for the selected day.
+- **Food catalog** supports name, category and calorie range filters. Select a food and choose **Add favorite** to move it to the top of the journal picker. Recently and frequently logged foods follow favorites. Removing a food leaves previous journal entries intact.
+- **Meal actions** uses the meal selected in the journal form. Choose **Save this meal** to snapshot the portions logged for that meal and date. **Copy yesterday’s meal** previews the same meal from the previous calendar day and lets you adjust portions before logging.
+- **Saved meals** lets you log a saved meal on any date with editable portions.
+- **7-day report** shows logged energy and entry counts for the week ending on the selected date. Daily averages use days with at least one entry, including days that total zero calories.
+- **Journal file** exports the full journal as CSV or creates a SQLite backup including foods, favorites, saved meals, and entries. Restore replaces the journal from a backup and saves a recovery copy next to the active database. Choose a new filename for export and backup.
 
 Data is saved locally at `~/.nutritrack/journal.sqlite`. To start with a separate journal:
 
@@ -38,4 +41,4 @@ The bundled catalog is illustrative sample data inherited from the coursework. T
 
 Portion scaling and totals use decimals. The SQLite adapter stores decimal values as text and copies the food name and per-100 g values into each journal row with a single insert. Changes to the catalog can therefore leave old entries and reports consistent.
 
-The test suite covers decimal math, filtering, date boundaries, seed loading, validation, reopening a journal, and deleting a catalog item while preserving its old log entries.
+The test suite covers decimal math, filtering, date boundaries, snapshot preservation, favorites, meal reuse, reports, CSV export, recovery copies, and opening or restoring version 1 journals.
