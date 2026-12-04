@@ -1,49 +1,27 @@
 package models
 
-// g(gram) , mg(milligram)
-case class NutritionData(
-                          calories: Double,
-                          protein: Double,      // g
-                          carbs: Double,        // g
-                          fat: Double,          // g
-                          fiber: Double,        // g
-                          sugar: Double,        // g
-                          sodium: Double,       // mg
-                          vitamins: Map[String, Double] = Map.empty
-                        ){
-  def multiply(factor: Double): NutritionData = {
-    NutritionData(
-      calories * factor,
-      protein * factor,
-      carbs * factor,
-      fat * factor,
-      fiber * factor,
-      sugar * factor,
-      sodium * factor,
-      vitamins.map((k, v) => k -> v * factor)
-    )
-  }
-  def add(other: NutritionData): NutritionData = {
-    NutritionData(
-      calories + other.calories,
-      protein + other.protein,
-      carbs + other.carbs,
-      fat + other.fat,
-      fiber + other.fiber,
-      sugar + other.sugar,
-      sodium + other.sodium,
-      (vitamins.keySet ++ other.vitamins.keySet).map { key =>
-        key -> (vitamins.getOrElse(key, 0.0) + other.vitamins.getOrElse(key, 0.0))
-      }.toMap
-    )
-  }
+final case class NutritionData(
+    calories: BigDecimal,
+    protein: BigDecimal,
+    carbs: BigDecimal,
+    fat: BigDecimal,
+    fiber: BigDecimal,
+    sugar: BigDecimal,
+    sodium: BigDecimal
+):
+  def values: Vector[BigDecimal] = Vector(calories, protein, carbs, fat, fiber, sugar, sodium)
 
-  //format and return a readable string
-  override def toString: String = {
-    val calStr = "%.1f".format(calories)
-    val protStr = "%.1f".format(protein)
-    val carbStr = "%.1f".format(carbs)
+  def forPortion(grams: BigDecimal): NutritionData =
+    NutritionData.from(values.map(_ * grams / 100))
 
-    s"Calories: $calStr, Protein: $protStr g, Carbs: $carbStr g"
-  }
-}
+  def +(other: NutritionData): NutritionData =
+    NutritionData.from(values.zip(other.values).map((a, b) => a + b))
+
+object NutritionData:
+  val labels: Vector[String] = Vector("Energy (kcal)", "Protein (g)", "Carbs (g)", "Fat (g)",
+    "Fiber (g)", "Sugar (g)", "Sodium (mg)")
+  val zero: NutritionData = NutritionData(0, 0, 0, 0, 0, 0, 0)
+
+  def from(values: Vector[BigDecimal]): NutritionData =
+    require(values.size == labels.size, "Expected seven nutrient values")
+    NutritionData(values(0), values(1), values(2), values(3), values(4), values(5), values(6))
