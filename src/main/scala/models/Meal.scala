@@ -1,26 +1,25 @@
 package models
 
-case class MealItem(food: Food, portionGrams: Double) {
-  def getNutrition: NutritionData = food.getNutritionInfo(portionGrams)
-}
+import java.time.LocalDate
 
-class Meal(val name: String, val items: List[MealItem] = List.empty) {
-  def addItem(food: Food, portionGrams: Double): Meal = {
-    
-    new Meal(name, items :+ MealItem(food, portionGrams))
-  }
+enum Meal(val label: String):
+  case Breakfast extends Meal("Breakfast")
+  case Lunch extends Meal("Lunch")
+  case Dinner extends Meal("Dinner")
+  case Snack extends Meal("Snack")
+  override def toString: String = label
 
-  def getTotalNutrition: NutritionData = {
-    items.map(_.getNutrition).foldLeft(NutritionData(0, 0, 0, 0, 0, 0, 0)) { (acc, nutrition) =>
-      acc.add(nutrition)
-    }
-  }
+final case class Entry(id: Long, day: LocalDate, meal: Meal, food: String, grams: BigDecimal,
+                       per100g: NutritionData):
+  def nutrition: NutritionData = per100g.forPortion(grams)
 
-  def getTotalCalories: Double = getTotalNutrition.calories
+object Entry:
+  def total(entries: Iterable[Entry]): NutritionData =
+    entries.iterator.map(_.nutrition).foldLeft(NutritionData.zero)(_ + _)
 
-  def getHealthScore: Double = {
-    if (items.isEmpty) 0.0
-      
-    else items.map(item => item.food.getHealthScore * item.portionGrams / 100.0).sum / items.length
-  }
-}
+object Input:
+  def amount(text: String, label: String, optional: Boolean = false): BigDecimal =
+    val value = text.strip()
+    if value.isEmpty && optional then BigDecimal(0)
+    else if value.matches("[0-9]{1,6}([.][0-9]{1,3})?") then BigDecimal(value)
+    else throw IllegalArgumentException(s"$label needs a non-negative number with up to three decimal places")

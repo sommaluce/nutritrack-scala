@@ -1,0 +1,34 @@
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-base: #f5f6ef;
+    -fx-background: #f5f6ef;
+    -fx-accent: #446f4e;
+    -fx-focus-color: #446f4e;
+    -fx-faint-focus-color: #446f4e26;
+}
+.shell, .page { -fx-background-color: #f5f6ef; }
+.masthead { -fx-padding: 16 24; -fx-background-color: #1c3528; }
+.masthead .brand { -fx-font-size: 29px; -fx-font-weight: bold; -fx-text-fill: #fffef7; }
+.masthead .eyebrow { -fx-font-family: "Monospaced"; -fx-font-size: 11px; -fx-text-fill: #b6d9b8; }
+.page { -fx-padding: 18 22 20; }
+.heading { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #213d2d; }
+.caption { -fx-text-fill: #485749; }
+.panel, .metric, .report-row {
+    -fx-background-color: #fffef8;
+    -fx-border-color: #d8dfd3;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-padding: 12px;
+}
+.metric { -fx-min-width: 113px; -fx-padding: 9 11; }
+.metric-value { -fx-text-fill: #254633; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tab-pane .tab-header-background { -fx-background-color: #e6ebdf; }
+.tab:selected { -fx-background-color: #fffef8; }
+.button { -fx-cursor: hand; -fx-padding: 6 11; }
+.primary { -fx-background-color: #315b3c; -fx-text-fill: white; -fx-font-weight: bold; }
+.primary:hover, .primary:focused { -fx-background-color: #254930; }
+.list-view { -fx-background-color: #e0e7dc, #fffef8; }
+.list-cell { -fx-padding: 6 8; }
+.list-cell:filled:selected { -fx-background-color: #3d6849; -fx-text-fill: white; }
+.progress-bar .bar { -fx-background-color: #4b7754; -fx-background-insets: 1; }
