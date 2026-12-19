@@ -14,6 +14,26 @@ sbt run
 
 The first run downloads ScalaFX, JavaFX and SQLite. Run it from a logged-in desktop session to open the window. Use `sbt test` to run the automated tests.
 
+## Try it with a separate journal
+
+On macOS or Linux, run these commands from the project folder. The temporary directory keeps the demo separate from your normal journal. Use the same terminal session for both launches.
+
+~~~sh
+demo_dir=$(mktemp -d) && (
+  export JAVA_TOOL_OPTIONS="-Dnutritrack.db=$demo_dir/demo.sqlite"
+  sbt run
+  # After closing the window, reopen the same demo to verify persistence.
+  sbt run
+)
+~~~
+
+1. On an empty date, log 100 g of a food with a nonzero energy value. Note the energy total.
+2. Use **Edit entry** to change the portion to 150 g. The total should increase by half, allowing for display rounding.
+3. Use **Save this meal**. Select the next day and log the saved meal with a 75 g portion. Check that the original entry still reads 150 g.
+4. Open the weekly report ending on the second date. Both days should have entries. Close the app and check those dates again when the second launch opens.
+
+The demo database is temporary. Use the regular launch command for a journal you want to keep.
+
 ## Use the journal
 
 - **Daily journal** records a food, portion in grams, and meal for the selected date. Select a row and choose **Edit entry** to change its date, meal or portion. The totals panel updates with the energy and nutrient totals for the selected day.
